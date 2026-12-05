@@ -6,6 +6,7 @@
   "apps": [
     { "id": "launchpad", "name": "Homework Launchpad", "group": "Launchpad", "bg": "#1f4fd8", "letter": "L",
       "about": "Homework, games, learning and everything Launchpad.", "web": "https://civilinitiatives.org/",
+      "store": { "windows": "ms-windows-store://pdp/?ProductId=9PP8DSFDGSGD" },
       "native": {
         "windows": { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad-ci.exe", "type": "exe", "file": "HomeworkLaunchpad.exe" },
         "linux":   { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad-x86_64.AppImage", "type": "appimage", "file": "HomeworkLaunchpad.AppImage" },

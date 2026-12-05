@@ -50,6 +50,11 @@ jobs:
       - name: HWL Launcher (EXE)
         shell: pwsh
         run: $env:OUT = "$PWD\out"; ./rust/package/windows.ps1 -Crate hwl-launcher -Stem HWLLauncher
+      - name: HWL Launcher for the Microsoft Store (MSIX)
+        shell: pwsh
+        run: |
+          ./launcher/store/build-msix.ps1 -Exe "$PWD\out\HWLLauncher.exe" -Version "1.0.0.0"
+          Copy-Item launcher\store\dist\HWLLauncher.msix out\
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rust-windows, path: out/, if-no-files-found: ignore }

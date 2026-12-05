@@ -65,6 +65,9 @@ impl Host for Desktop {
     fn run(&self, path: &Path, kind: &str) -> Result<(), String> {
         install::run(path, kind)
     }
+    fn store(&self) -> bool {
+        install::packaged()
+    }
 }
 
 /// hwl://launcher/ is the screen, hwl://design/ the downloaded Design apps.

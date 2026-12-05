@@ -124,7 +124,8 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
       });
   }
   function apps() { return (catalog.apps || []).concat(design); }
-  function nativeOf(a) { return a.native && a.native[env.platform]; }
+  function nativeOf(a) { return !env.store && a.native && a.native[env.platform]; }   // Store versions don't download programs
+  function storeOf(a) { return env.store && a.store && a.store[env.platform]; }
 
   /* what still needs downloading (or a newer version) */
   function todo() {
@@ -203,6 +204,7 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
     var h = state.installed[a.id];
     if (a.pack) return h ? (packs[a.pack] && packs[a.pack].version !== h.version ? ["Update ready", ""] : ["Offline ready", "ok"]) : ["Not downloaded", "bad"];
     if (nativeOf(a)) return h ? (h.waiting ? ["Tap to finish installing", ""] : ["Installed", "ok"]) : ["Not downloaded", "bad"];
+    if (storeOf(a)) return ["Microsoft Store", ""];
     return ["Online", ""];
   }
   function icon(a) {
@@ -215,7 +217,7 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
     $("setup").hidden = true; $("home").hidden = false;
     var q = $("find").value.trim().toLowerCase(), groups = catalog.groups || [], by = {};
     apps().forEach(function (a) {
-      if (a.native && !a.web && !nativeOf(a)) return;               // a native app with no version for this computer
+      if (a.native && !a.web && !nativeOf(a) && !storeOf(a)) return;   // a native app with no version for this computer
       if (q && (a.name + " " + (a.about || "")).toLowerCase().indexOf(q) < 0) return;
       (by[a.group] = by[a.group] || []).push(a);
     });
@@ -256,6 +258,7 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
 
   function open(a) {
     var h = state.installed[a.id];
+    if (storeOf(a)) return ask("outside", { url: storeOf(a) });
     if (a.pack && h) return ask("open", { kind: "pack", id: a.pack, title: a.name, url: env.packBase + "apps/" + a.pack + "/", online: a.web });
     if (nativeOf(a) && h) {
       if (h.waiting) return ask("prepare", { type: h.type, path: h.path, dest: h.path, id: a.id, package: h.package, again: true }).then(function (r) { h.waiting = !!r.waiting; save(); home(); });

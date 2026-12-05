@@ -1,0 +1,6 @@
+{
+  "_note": "HWL Launcher's own Store listing. Reserve the name \"HWL Launcher\" in Partner Center (Apps and games > New product > MSIX or PWA app), then copy Product management > Product identity > Package/Identity/Name here if it isn't exactly this. Publisher is the same as Homework Launchpad's.",
+  "name": "ShivKumar.HWLLauncher",
+  "publisher": "CN=354CC6B1-20C8-41C1-BA85-D4F5E97D5991",
+  "publisherDisplayName": "Shiv Kumar"
+}

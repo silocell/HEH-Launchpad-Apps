@@ -9,6 +9,9 @@ use std::process::Command;
 pub fn first_run() -> bool {
     #[cfg(windows)]
     {
+        if packaged() {
+            return false; // the Microsoft Store installs and removes the Store version itself
+        }
         return windows::first_run();
     }
     #[cfg(target_os = "linux")]
@@ -115,6 +118,12 @@ mod windows {
         }
         Command::new(&target).spawn().is_ok()
     }
+}
+
+/// True when this is the Microsoft Store (MSIX) version: Windows runs those from a WindowsApps folder.
+pub fn packaged() -> bool {
+    cfg!(windows)
+        && std::env::current_exe().map(|p| p.to_string_lossy().to_ascii_lowercase().contains("\\windowsapps\\")).unwrap_or(false)
 }
 
 /// Make a downloaded native app ready to run. Returns the path to run, relative to the data folder.

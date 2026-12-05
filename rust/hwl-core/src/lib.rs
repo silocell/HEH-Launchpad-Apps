@@ -223,6 +223,24 @@ pub trait Host: Send + Sync + 'static {
     fn prepare(&self, kind: &str, src: &Path, dest: &Path, dest_rel: &str) -> Result<String, String>;
     /// Start a native app.
     fn run(&self, path: &Path, kind: &str) -> Result<(), String>;
+    /// True in the Microsoft Store version: Store apps mustn't download and run other programs, so the screen opens
+    /// Store pages or web versions instead.
+    fn store(&self) -> bool { false }
+}
+
+/// Open a web page or a Store page in the computer's own browser or Store app.
+pub fn open_outside(url: &str) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("ms-windows-store://")) {
+        return Err("That address can't be opened.".into());
+    }
+    let r = if cfg!(windows) {
+        std::process::Command::new("explorer.exe").arg(url).spawn()
+    } else if cfg!(target_os = "macos") {
+        std::process::Command::new("open").arg(url).spawn()
+    } else {
+        std::process::Command::new("xdg-open").arg(url).spawn()
+    };
+    r.map(|_| ()).map_err(|_| "Couldn't open it.".to_string())
 }
 
 fn reply(host: &dyn Host, rid: &Value, v: Value) {
@@ -249,7 +267,11 @@ pub fn handle(host: Arc<dyn Host>, text: &str) {
 fn job(host: &dyn Host, m: &Value, rid: &Value) -> Result<Value, String> {
     let data = host.data();
     match s(m, "cmd") {
-        "hello" => Ok(json!({ "ok": true, "platform": host.platform(), "dataDir": data.to_string_lossy(), "packBase": host.pack_base(), "version": VERSION })),
+        "hello" => Ok(json!({ "ok": true, "platform": host.platform(), "dataDir": data.to_string_lossy(), "packBase": host.pack_base(), "version": VERSION, "store": host.store() })),
+        "outside" => {
+            open_outside(s(m, "url"))?;
+            Ok(json!({ "ok": true }))
+        }
         "read" => {
             let n = s(m, "name");
             if !good_name(n) { return Err("Bad name.".into()); }
