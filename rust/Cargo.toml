@@ -1,0 +1,17 @@
+# HWL Systems apps in Rust. Desktop (Windows, Mac, Linux): wry + tao. Phones and tablets: Tauri 2 (mobile/).
+[workspace]
+resolver = "2"
+members = ["hwl-core", "hwl-launcher"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+authors = ["silocell"]
+license = "LicenseRef-silocell-all-rights-reserved"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

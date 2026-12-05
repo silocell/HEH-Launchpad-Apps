@@ -1,0 +1,41 @@
+{
+  "about": "HWL Launcher app list. The launcher reads this from GitHub (so a push updates every launcher) and keeps a built-in copy. Chausima Design apps come from design.civilinitiatives.org/apps.json and /packs/index.json.",
+  "version": 1,
+  "design": { "site": "https://design.civilinitiatives.org", "group": "Chausima Design" },
+  "groups": ["Launchpad", "Chausima Design", "Chausima Suite", "API"],
+  "apps": [
+    { "id": "launchpad", "name": "Homework Launchpad", "group": "Launchpad", "bg": "#1f4fd8", "letter": "L",
+      "about": "Homework, games, learning and everything Launchpad.", "web": "https://civilinitiatives.org/",
+      "native": {
+        "windows": { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad-ci.exe", "type": "exe", "file": "HomeworkLaunchpad.exe" },
+        "linux":   { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad-x86_64.AppImage", "type": "appimage", "file": "HomeworkLaunchpad.AppImage" },
+        "mac":     { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad.dmg", "type": "dmg", "file": "HomeworkLaunchpad.dmg" } } },
+    { "id": "hwlbrowser", "name": "HWL Browser", "group": "Launchpad", "bg": "#17245c", "letter": "B",
+      "about": "The school-safe web browser.",
+      "native": {
+        "windows": { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/hwl-builds/HWLBrowser.exe", "type": "exe", "file": "HWLBrowser.exe" },
+        "linux":   { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/hwl-builds/HWLBrowser-x86_64.AppImage", "type": "appimage", "file": "HWLBrowser.AppImage" },
+        "android": { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/hwl-builds/HWLBrowser.apk", "type": "apk", "file": "HWLBrowser.apk", "package": "org.civilinitiatives.hwlbrowser" } } },
+    { "id": "hwlai", "name": "HWL AI", "group": "Launchpad", "bg": "#3a3f8f", "letter": "AI", "web": "https://hwlai.civilinitiatives.org/" },
+    { "id": "files", "name": "Files", "group": "Launchpad", "bg": "#0e8a8a", "letter": "F", "web": "https://files.civilinitiatives.org/" },
+    { "id": "videos", "name": "Videos", "group": "Launchpad", "bg": "#d23b3b", "letter": "V", "web": "https://hosting.civilinitiatives.org/" },
+    { "id": "boards", "name": "Leaderboards", "group": "Launchpad", "bg": "#b8860b", "letter": "🏆", "web": "https://board.civilinitiatives.org/" },
+    { "id": "hwladmin", "name": "HWL Admin", "group": "Launchpad", "bg": "#5f6680", "letter": "A", "about": "For Shiv and admins.", "web": "https://maintenance.civilinitiatives.org/hwl/" },
+    { "id": "status", "name": "Status", "group": "Launchpad", "bg": "#17834a", "letter": "✓", "web": "https://status.civilinitiatives.org/" },
+
+    { "id": "mail", "name": "Mail", "group": "Chausima Suite", "bg": "#c8312b", "letter": "M", "web": "https://mail.chausima.com/" },
+    { "id": "write", "name": "Write", "group": "Chausima Suite", "bg": "#2f6fe0", "letter": "W", "web": "https://suite.civilinitiatives.org/write/" },
+    { "id": "grid", "name": "Grid", "group": "Chausima Suite", "bg": "#1f8a55", "letter": "G", "web": "https://suite.civilinitiatives.org/grid/" },
+    { "id": "present", "name": "Present", "group": "Chausima Suite", "bg": "#e08a12", "letter": "P", "web": "https://suite.civilinitiatives.org/present/" },
+    { "id": "notebook", "name": "Notebook", "group": "Chausima Suite", "bg": "#7a4fd8", "letter": "N", "web": "https://suite.civilinitiatives.org/notebook/" },
+    { "id": "draw", "name": "Draw", "group": "Chausima Suite", "bg": "#d8417a", "letter": "D", "web": "https://suite.civilinitiatives.org/draw/" },
+    { "id": "forms", "name": "Forms", "group": "Chausima Suite", "bg": "#6b4fb8", "letter": "Fo", "web": "https://suite.civilinitiatives.org/forms/" },
+    { "id": "send", "name": "Send", "group": "Chausima Suite", "bg": "#1f4fd8", "letter": "S", "web": "https://send.chausima.com/" },
+    { "id": "board", "name": "Board", "group": "Chausima Suite", "bg": "#e0552b", "letter": "Bd", "web": "https://board.chausima.com/" },
+    { "id": "remix", "name": "Remix", "group": "Chausima Suite", "bg": "#0d7c86", "letter": "R", "web": "https://design.civilinitiatives.org/remix/" },
+    { "id": "account", "name": "Chausima account", "group": "Chausima Suite", "bg": "#1f3a93", "letter": "C", "web": "https://chausima.com/account/" },
+
+    { "id": "apikeys", "name": "API keys", "group": "API", "bg": "#17245c", "letter": "🔑", "web": "https://auth.chausima.com/apikeys/" },
+    { "id": "apitest", "name": "API test", "group": "API", "bg": "#1f4fd8", "letter": "{}", "web": "https://status.civilinitiatives.org/api/" }
+  ]
+}

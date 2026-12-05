@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HWL Launcher</title>
+<style>
+:root{--bg:#0d1222;--bg2:#151d36;--card:#18213d;--line:#29355c;--ink:#eef1fa;--soft:#9aa5c4;--blue:#5b8cff;--ok:#5fd394;--bad:#f08a75;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#eef2f8;--bg2:#e2e8f4;--card:#fff;--line:#dbe2ee;--ink:#0f172a;--soft:#526079;--blue:#1f4fd8;--ok:#17834a;--bad:#b4341f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(1000px 500px at 0 -10%,var(--bg2),transparent 60%),var(--bg);color:var(--ink);font:15px/1.45 var(--font);-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:12px;padding:16px 22px 6px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1f4fd8,#7a4fd8);display:grid;place-items:center;font-weight:800;color:#fff}
+.top h1{font-size:1.25rem;margin:0}
+.top .sp{flex:1}
+input[type=search]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:min(260px,40vw)}
+button{font:600 .9rem var(--font);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+main{padding:6px 22px 30px}
+h2{font-size:.95rem;color:var(--soft);font-weight:700;margin:20px 0 10px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.app{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px 12px;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s}
+.app:hover{transform:translateY(-2px);border-color:var(--blue)}
+.app:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ic{position:relative;width:56px;height:56px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.15rem;overflow:hidden}
+.ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{font-weight:600;font-size:.9rem;line-height:1.2}
+.st{font-size:.72rem;color:var(--soft);margin-top:3px}
+.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+/* first run */
+.setup{max-width:560px;margin:8vh auto 0;padding:0 22px;text-align:center}
+.setup h1{font-size:1.7rem;margin:14px 0 6px}
+.setup .logo{width:64px;height:64px;font-size:1.6rem;margin:0 auto;border-radius:18px}
+.big{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin:22px 0 8px}
+.big i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f4fd8,#7a4fd8);transition:width .3s}
+.soft{color:var(--soft)}
+.now{font-size:.9rem;color:var(--soft);min-height:1.4em}
+.err{color:var(--bad);font-size:.88rem;margin-top:10px;white-space:pre-wrap}
+footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
+</style>
+</head>
+<body>
+<section class="setup" id="setup" hidden>
+  <div class="logo">H</div>
+  <h1 id="setupTitle">Installing your apps</h1>
+  <p class="soft" id="setupSub">Downloading every app now, so they all open straight away afterwards.</p>
+  <div class="big"><i id="setupBar"></i></div>
+  <div class="now" id="setupNow">Getting the list…</div>
+  <div class="err" id="setupErr"></div>
+  <p style="margin-top:22px"><button id="setupSkip" hidden>Carry on without the rest</button> <button id="setupRetry" class="main" hidden>Try again</button></p>
+</section>
+
+<section id="home" hidden>
+  <div class="top">
+    <div class="logo">H</div><h1>HWL Launcher</h1><span class="sp"></span>
+    <input type="search" id="find" placeholder="Find an app" aria-label="Find an app">
+    <button id="updates" title="Check for new versions">Updates</button>
+  </div>
+  <main id="groups"></main>
+  <footer>Developed by Chausima, HWL Systems · <span id="where"></span></footer>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CATALOG_URL = "https://raw.githubusercontent.com/silocell/HEH-Launchpad-Apps/main/launcher/catalog.json";
+
+  /* ---------- talking to the app around this page ---------- */
+  var waiting = {}, next = 1, listeners = [];
+  function post(msg) {
+    var s = JSON.stringify(msg);
+    if (window.ipc && window.ipc.postMessage) window.ipc.postMessage(s);                                // the Rust apps (wry)
+    else if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(s);            // Windows (WebView2)
+    else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hwl) window.webkit.messageHandlers.hwl.postMessage(s); // Mac, Linux
+    else if (window.HWLNative) window.HWLNative.post(s);                                             // Android
+    else setTimeout(function () { window.hwlReply(msg.rid, { error: "Open this inside the HWL Launcher app." }); }, 0);
+  }
+  function ask(cmd, args, onEvent) {
+    return new Promise(function (ok, no) {
+      var rid = next++, m = args || {}; m.cmd = cmd; m.rid = rid;
+      waiting[rid] = { ok: ok, no: no, ev: onEvent };
+      post(m);
+    });
+  }
+  window.hwlReply = function (rid, r) {
+    var w = waiting[rid]; if (!w) return; delete waiting[rid];
+    if (r && r.error) w.no(new Error(r.error)); else w.ok(r || {});
+  };
+  window.hwlEvent = function (e) {
+    var w = e && waiting[e.rid]; if (w && w.ev) w.ev(e);
+    listeners.forEach(function (f) { f(e); });
+  };
+
+  /* ---------- state ---------- */
+  var env = {}, state = { installed: {}, setup: false }, catalog = null, design = [], packs = {};
+  function save() { return ask("write", { name: "state.json", text: JSON.stringify(state) }).catch(function () {}); }
+  function getJSON(url, ms) {
+    var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, ms || 8000);
+    return fetch(url, { cache: "no-store", signal: c ? c.signal : undefined }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function mb(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB"; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function load() {
+    return getJSON(CATALOG_URL, 6000).catch(function () { return getJSON("catalog.json", 4000); }).catch(function () { return state.catalog || { apps: [], groups: [] }; })
+      .then(function (c) {
+        catalog = c; state.catalog = c;
+        var site = (c.design && c.design.site) || "https://design.civilinitiatives.org";
+        return Promise.all([getJSON(site + "/apps.json").catch(function () { return state.designList || { apps: [] }; }),
+                            getJSON(site + "/packs/index.json").catch(function () { return state.packList || { apps: {} }; })])
+          .then(function (r) {
+            state.designList = r[0]; state.packList = r[1]; packs = r[1].apps || {};
+            design = (r[0].apps || []).filter(function (a) { return a.id && a.id !== "remix" && (a.web || "").indexOf("/apps/") === 0; }).map(function (a) {
+              return { id: "design-" + a.id, pack: a.id, name: a.name, group: (c.design && c.design.group) || "Chausima Design", bg: a.color || "#1f4fd8",
+                       about: a.desc || a.about, icon: a.icon ? site + a.icon : null, web: site + a.web };
+            });
+          });
+      });
+  }
+  function apps() { return (catalog.apps || []).concat(design); }
+  function nativeOf(a) { return a.native && a.native[env.platform]; }
+
+  /* what still needs downloading (or a newer version) */
+  function todo() {
+    var list = [];
+    apps().forEach(function (a) {
+      var have = state.installed[a.id] || {};
+      if (a.pack && packs[a.pack]) {
+        var p = packs[a.pack];
+        if (have.version !== p.version) list.push({ app: a, kind: "pack", url: catalog.design.site + p.file, size: p.size, sha256: p.sha256, version: p.version });
+      } else {
+        var n = nativeOf(a);
+        if (n && have.url !== n.url) list.push({ app: a, kind: "native", url: n.url, size: n.size || 0, native: n, version: n.url });
+      }
+    });
+    return list;
+  }
+
+  /* download and set up one thing */
+  function fetchOne(job, onBytes) {
+    var a = job.app, tmp = "downloads/" + a.id + (job.kind === "pack" ? ".zip" : "-" + job.native.file);
+    return ask("download", { url: job.url, path: tmp, size: job.size || 0, sha256: job.sha256 || "" }, function (e) {
+      if (e.type === "progress") onBytes(e.got, e.total);
+    }).then(function () {
+      if (job.kind === "pack") {
+        return ask("remove", { path: "packs/apps/" + a.pack }).catch(function () {})
+          .then(function () { return ask("unzip", { path: tmp, dest: "packs" }); })
+          .then(function () { return ask("remove", { path: tmp }); })
+          .then(function () { state.installed[a.id] = { version: job.version, at: Date.now() }; });
+      }
+      var dest = "apps/" + job.native.file;
+      return ask("prepare", { type: job.native.type, path: tmp, dest: dest, id: a.id, package: job.native.package || "" }).then(function (r) {
+        state.installed[a.id] = { url: job.url, at: Date.now(), path: r.path || dest, type: job.native.type, package: job.native.package || "", waiting: !!r.waiting };
+      });
+    }).then(save);
+  }
+
+  function runAll(list, ui) {
+    var total = list.reduce(function (s, j) { return s + (j.size || 5e6); }, 0) || 1, done = 0, failed = [];
+    var i = 0;
+    function step() {
+      if (i >= list.length) return Promise.resolve(failed);
+      var j = list[i++], base = done;
+      ui.now(j.app.name, i, list.length);
+      return fetchOne(j, function (got, tot) { ui.bar((base + Math.min(got, j.size || tot || got)) / total, j.app.id, tot ? got / tot : 0); })
+        .then(function () { done = base + (j.size || 5e6); ui.bar(done / total, j.app.id, 1); ui.doneOne(j.app.id); },
+              function (e) { done = base + (j.size || 5e6); failed.push(j.app.name + ": " + e.message); ui.failOne(j.app.id, e.message); })
+        .then(step);
+    }
+    return step();
+  }
+
+  /* ---------- first run: everything, with one big progress bar ---------- */
+  function setup() {
+    $("home").hidden = true; $("setup").hidden = false; $("setupErr").textContent = ""; $("setupRetry").hidden = true; $("setupSkip").hidden = true;
+    var list = todo(), total = list.reduce(function (s, j) { return s + (j.size || 0); }, 0);
+    $("setupSub").textContent = list.length ? "Downloading all " + list.length + " apps now (" + mb(total) + "), so they all open straight away afterwards." : "Everything's ready.";
+    return runAll(list, {
+      now: function (name, n, of) { $("setupNow").textContent = "Downloading " + name + " (" + n + " of " + of + ")…"; },
+      bar: function (f) { $("setupBar").style.width = Math.round(f * 100) + "%"; },
+      doneOne: function () {}, failOne: function () {}
+    }).then(function (failed) {
+      if (failed.length) {
+        $("setupNow").textContent = "Almost: " + failed.length + " didn't download.";
+        $("setupErr").textContent = failed.join("\n");
+        $("setupRetry").hidden = false; $("setupSkip").hidden = false;
+        return;
+      }
+      state.setup = true; save(); home();
+    });
+  }
+  $("setupRetry").onclick = function () { setup(); };
+  $("setupSkip").onclick = function () { state.setup = true; save(); home(); };
+
+  /* ---------- home ---------- */
+  function statusOf(a) {
+    var h = state.installed[a.id];
+    if (a.pack) return h ? (packs[a.pack] && packs[a.pack].version !== h.version ? ["Update ready", ""] : ["Offline ready", "ok"]) : ["Not downloaded", "bad"];
+    if (nativeOf(a)) return h ? (h.waiting ? ["Tap to finish installing", ""] : ["Installed", "ok"]) : ["Not downloaded", "bad"];
+    return ["Online", ""];
+  }
+  function icon(a) {
+    var local = a.pack && state.installed[a.id] && env.packBase ? env.packBase + "apps/" + a.pack + "-icon.png" : null;
+    var src = local || a.icon;
+    return '<div class="ic" style="background:' + esc(a.bg || "#1f4fd8") + '">' + esc(a.letter || (a.name || "?").charAt(0)) +
+      (src ? '<img alt="" src="' + esc(src) + '" onerror="this.remove()">' : "") + "</div>";
+  }
+  function home() {
+    $("setup").hidden = true; $("home").hidden = false;
+    var q = $("find").value.trim().toLowerCase(), groups = catalog.groups || [], by = {};
+    apps().forEach(function (a) {
+      if (a.native && !a.web && !nativeOf(a)) return;               // a native app with no version for this computer
+      if (q && (a.name + " " + (a.about || "")).toLowerCase().indexOf(q) < 0) return;
+      (by[a.group] = by[a.group] || []).push(a);
+    });
+    var html = "";
+    groups.concat(Object.keys(by).filter(function (g) { return groups.indexOf(g) < 0; })).forEach(function (g) {
+      if (!by[g]) return;
+      html += "<h2>" + esc(g) + '</h2><div class="grid">' + by[g].map(function (a) {
+        var s = statusOf(a);
+        return '<div class="app" tabindex="0" role="button" data-id="' + esc(a.id) + '" title="' + esc(a.about || a.name) + '">' + icon(a) +
+          '<div class="nm">' + esc(a.name) + '</div><div class="st ' + s[1] + '">' + esc(s[0]) + '</div><div class="bar" hidden><i></i></div></div>';
+      }).join("") + "</div>";
+    });
+    $("groups").innerHTML = html || '<p class="soft">No apps match.</p>';
+    $("where").textContent = { windows: "Windows", mac: "Mac", linux: "Linux", android: "Android" }[env.platform] || "";
+  }
+  $("find").oninput = home;
+
+  function card(id) { return document.querySelector('.app[data-id="' + CSS.escape(id) + '"]'); }
+  function cardUi() {
+    return {
+      now: function () {}, bar: function (f, id, one) { var c = card(id); if (!c) return; c.querySelector(".bar").hidden = false; c.querySelector(".bar i").style.width = Math.round(one * 100) + "%"; c.querySelector(".st").textContent = "Downloading…"; },
+      doneOne: function () { home(); }, failOne: function (id, m) { var c = card(id); if (c) { c.querySelector(".st").textContent = "Didn't download"; c.querySelector(".st").className = "st bad"; c.title = m; } }
+    };
+  }
+  var busy = false;
+  function update(quiet) {
+    if (busy) return Promise.resolve(); busy = true; $("updates").disabled = true;
+    return load().then(function () {
+      home();
+      var list = todo();
+      if (!list.length) { if (!quiet) $("updates").textContent = "Up to date"; return; }
+      $("updates").textContent = "Updating " + list.length + "…";
+      return runAll(list, cardUi()).then(function (f) { $("updates").textContent = f.length ? f.length + " didn't update" : "Up to date"; });
+    }).catch(function () { $("updates").textContent = "Offline"; })
+      .then(function () { busy = false; $("updates").disabled = false; setTimeout(function () { $("updates").textContent = "Updates"; }, 4000); home(); });
+  }
+  $("updates").onclick = function () { update(false); };
+
+  function open(a) {
+    var h = state.installed[a.id];
+    if (a.pack && h) return ask("open", { kind: "pack", id: a.pack, title: a.name, url: env.packBase + "apps/" + a.pack + "/", online: a.web });
+    if (nativeOf(a) && h) {
+      if (h.waiting) return ask("prepare", { type: h.type, path: h.path, dest: h.path, id: a.id, package: h.package, again: true }).then(function (r) { h.waiting = !!r.waiting; save(); home(); });
+      return ask("open", { kind: "native", path: h.path, type: h.type, package: h.package, title: a.name }).catch(function (e) {
+        if (a.web) return ask("open", { kind: "web", url: a.web, title: a.name }); throw e;
+      });
+    }
+    if (a.web) return ask("open", { kind: "web", url: a.web, title: a.name });
+    var j = todo().filter(function (x) { return x.app.id === a.id; })[0];   // not downloaded yet: get it now
+    if (j) { busy = true; return runAll([j], cardUi()).then(function () { busy = false; home(); }); }
+  }
+  $("groups").addEventListener("click", function (e) {
+    var c = e.target.closest(".app"); if (!c) return;
+    var a = apps().filter(function (x) { return x.id === c.dataset.id; })[0];
+    if (a) Promise.resolve(open(a)).catch(function (err) { var s = c.querySelector(".st"); s.textContent = err.message; s.className = "st bad"; });
+  });
+  $("groups").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("app")) { e.preventDefault(); e.target.click(); } });
+
+  /* ---------- start ---------- */
+  ask("hello").then(function (h) {
+    env = h;
+    return ask("read", { name: "state.json" }).then(function (r) { try { if (r.text) state = Object.assign(state, JSON.parse(r.text)); } catch (e) {} }, function () {});
+  }).then(load).then(function () {
+    if (!state.setup) return setup();
+    home(); return update(true);          // new versions download by themselves, so apps are always ready
+  }).catch(function (e) {
+    $("setup").hidden = false; $("setupNow").textContent = "Couldn't start: " + e.message; $("setupRetry").hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
