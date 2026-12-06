@@ -34,6 +34,8 @@
     { "id": "send", "name": "Send", "group": "Chausima Suite", "bg": "#1f4fd8", "letter": "S", "web": "https://send.chausima.com/" },
     { "id": "board", "name": "Board", "group": "Chausima Suite", "bg": "#e0552b", "letter": "Bd", "web": "https://board.chausima.com/" },
     { "id": "remix", "name": "Remix", "group": "Chausima Suite", "bg": "#0d7c86", "letter": "R", "web": "https://design.civilinitiatives.org/remix/" },
+    { "id": "lmms", "name": "LMMS", "group": "Chausima Design", "bg": "#28b45f", "letter": "♪",
+      "about": "Make beats and songs: synths, a beat maker, piano roll and mixer.", "web": "https://design.civilinitiatives.org/lmms/" },
     { "id": "account", "name": "Chausima account", "group": "Chausima Suite", "bg": "#1f3a93", "letter": "C", "web": "https://chausima.com/account/" },
 
     { "id": "apikeys", "name": "API keys", "group": "API", "bg": "#17245c", "letter": "🔑", "web": "https://auth.chausima.com/apikeys/" },
