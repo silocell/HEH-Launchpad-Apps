@@ -111,7 +111,9 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
     return getJSON(CATALOG_URL, 6000).catch(function () { return getJSON("catalog.json", 4000); }).catch(function () { return state.catalog || { apps: [], groups: [] }; })
       .then(function (c) {
         catalog = c; state.catalog = c;
-        var site = (c.design && c.design.site) || "https://design.civilinitiatives.org";
+        // A catalog without a "design" section (the Launchpad-only list) brings no Design apps
+        if (!c.design) { design = []; packs = {}; return; }
+        var site = c.design.site;
         return Promise.all([getJSON(site + "/apps.json").catch(function () { return state.designList || { apps: [] }; }),
                             getJSON(site + "/packs/index.json").catch(function () { return state.packList || { apps: {} }; })])
           .then(function (r) {
@@ -134,7 +136,7 @@ footer{color:var(--soft);font-size:.8rem;text-align:center;padding:10px 0 18px}
       var have = state.installed[a.id] || {};
       if (a.pack && packs[a.pack]) {
         var p = packs[a.pack];
-        if (have.version !== p.version) list.push({ app: a, kind: "pack", url: catalog.design.site + p.file, size: p.size, sha256: p.sha256, version: p.version });
+        if (catalog.design && have.version !== p.version) list.push({ app: a, kind: "pack", url: catalog.design.site + p.file, size: p.size, sha256: p.sha256, version: p.version });
       } else {
         var n = nativeOf(a);
         if (n && have.url !== n.url) list.push({ app: a, kind: "native", url: n.url, size: n.size || 0, native: n, version: n.url });
