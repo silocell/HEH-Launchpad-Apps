@@ -126,7 +126,7 @@ class MainActivity : Activity() {
 
     private fun openInChrome(url: String) {
         val tab = CustomTabsIntent.Builder()
-            .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(Color.parseColor("#3730A3")).build())
+            .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(Color.parseColor("#111113")).build())
             .setShowTitle(true)
             .build()
         try { tab.launchUrl(this, Uri.parse(url)) }
@@ -247,7 +247,7 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#3730A3"))
+            setBackgroundColor(Color.parseColor("#111113"))
             setPadding(dp(32), dp(32), dp(32), dp(32))
         }
         box.addView(TextView(this).apply { text = "🚀"; textSize = 56f; gravity = Gravity.CENTER })
@@ -257,7 +257,7 @@ class MainActivity : Activity() {
         })
         box.addView(TextView(this).apply {
             text = "Check your Wi-Fi or data, then try again."; textSize = 15f
-            setTextColor(Color.parseColor("#C7D2FE")); gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(20))
+            setTextColor(Color.parseColor("#A1A1A8")); gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(20))
         })
         box.addView(Button(this).apply {
             text = "Try again"

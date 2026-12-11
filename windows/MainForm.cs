@@ -38,7 +38,7 @@ namespace Launchpad
             this.loaderDir = loaderDir;
             Text = "Homework Launchpad";
             try { Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location); } catch { }
-            BackColor = Color.FromArgb(0x37, 0x30, 0xA3);
+            BackColor = Color.FromArgb(0x11, 0x11, 0x13);
             StartPosition = FormStartPosition.CenterScreen;
             var area = Screen.PrimaryScreen.WorkingArea;
             Size = new Size(Math.Min(1300, area.Width - 60), Math.Min(880, area.Height - 60));
@@ -212,7 +212,7 @@ namespace Launchpad
         }
 
         static string Offline() =>
-            "<html><body style='margin:0;height:100vh;display:grid;place-items:center;background:#3730A3;color:#fff;font-family:Segoe UI,sans-serif;text-align:center'>" +
+            "<html><body style='margin:0;height:100vh;display:grid;place-items:center;background:#111113;color:#fff;font-family:Segoe UI,sans-serif;text-align:center'>" +
             "<div><div style='font-size:64px'>🚀</div><h2>Can't reach the Launchpad</h2><p style='color:#c7d2fe'>Check the internet connection, then try again.</p>" +
             "<button onclick=\"chrome.webview.postMessage('retry')\" style='font-size:16px;padding:12px 22px;border:0;border-radius:12px;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer'>Try again</button></div></body></html>";
     }

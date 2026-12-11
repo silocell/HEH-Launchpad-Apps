@@ -100,7 +100,7 @@ static gboolean on_decide(WebKitWebView *v, WebKitPolicyDecision *d, WebKitPolic
 }
 
 static const char *OFFLINE =
-  "<html><body style='margin:0;height:100vh;display:grid;place-items:center;background:#3730A3;color:#fff;"
+  "<html><body style='margin:0;height:100vh;display:grid;place-items:center;background:#111113;color:#fff;"
   "font-family:sans-serif;text-align:center'><div><div style='font-size:64px'>🚀</div><h2>Can't reach the Launchpad</h2>"
   "<p style='color:#c7d2fe'>Check the internet connection, then try again.</p>"
   "<a href='https://civilinitiatives.org/' style='display:inline-block;padding:12px 22px;border-radius:12px;background:#f59e0b;"
