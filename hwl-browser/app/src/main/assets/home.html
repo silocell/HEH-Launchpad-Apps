@@ -35,7 +35,7 @@ button,.aim{height:48px;padding:0 18px;border:0;border-radius:999px;background:v
 <body>
 <main id="app"></main>
 <script>
-var QUICK = [["📖", "Wikipedia", "https://en.m.wikipedia.org/wiki/Main_Page"], ["🧒", "Kiddle", "https://kids.kiddle.co/"],
+var QUICK = [["📖", "Wikipedia", "https://en.m.wikipedia.org/wiki/Main_Page"], ["🔎", "Chausima", "https://chausima.com/"],
   ["🎓", "Bitesize", "https://www.bbc.co.uk/bitesize"], ["🚀", "Launchpad", "https://civilinitiatives.org/"],
   ["🤖", "Chatbot R", "https://games.civilinitiatives.org/chatbot-r/"], ["🎮", "Games", "https://games.civilinitiatives.org/"]];
 var simple = false; try { simple = localStorage.getItem("simple") === "1"; } catch (e) {}
@@ -51,7 +51,7 @@ function home() {
     '<p style="margin:12px 0 0"><a class="aim" id="aim" href="' + aiUrl("") + '">✨ AI Mode</a></p>' +
     '<p class="opt"><label><input type="checkbox"' + (simple ? " checked" : "") + '> Simple English Wikipedia (easier to read)</label></p>' +
     '<div class="quick">' + QUICK.map(function (x) { return '<a href="' + x[2] + '"><i>' + x[0] + "</i>" + esc(x[1]) + "</a>"; }).join("") + "</div>" +
-    '<p class="note">Every website is checked to make sure it\'s OK for school before it opens.</p></div>';
+    '<p class="note">Search by Chausima: our own index, videos and Wikipedia.</p></div>';
   var box = app.querySelector("input[type=search]");
   app.querySelector("#aim").onclick = function (e) { var t = box.value.trim(); if (t) { e.preventDefault(); location.href = aiUrl(t); } };
   app.querySelector("form").onsubmit = function (e) { e.preventDefault(); if (box.value.trim()) search(box.value.trim()); };

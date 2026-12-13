@@ -29,7 +29,7 @@ import java.net.URLEncoder
 import kotlin.concurrent.thread
 
 /**
- * HWL Browser: a plain, fast web browser. Searches go to Google; websites open straight away
+ * HWL Browser: a plain, fast web browser. Searches use Chausima Search; websites open straight away
  * (no checking first). Google Safe Browsing stays on, so known scam and virus sites still warn.
  */
 class MainActivity : Activity() {
@@ -39,7 +39,8 @@ class MainActivity : Activity() {
 
     private val home = "file:///android_asset/home.html"   // the built-in search page
     private val newTab = "https://chausima.com/"           // start page, Home button and new tabs
-    private fun google(q: String) = "https://www.google.com/search?q=" + URLEncoder.encode(q, "UTF-8")
+    /** Searches use Chausima Search (the built-in page: our own index, videos and Wikipedia). */
+    private fun search(q: String) = home + "#q=" + URLEncoder.encode(q, "UTF-8").replace("+", "%20")
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun pill(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
@@ -126,7 +127,7 @@ class MainActivity : Activity() {
         val u = d.getQueryParameter("u")?.trim().orEmpty()
         when {
             u.isNotEmpty() -> open(if (Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(u)) u else "https://$u")
-            q.isNotEmpty() -> web.loadUrl(google(q))
+            q.isNotEmpty() -> web.loadUrl(search(q))
             else -> web.loadUrl(newTab)
         }
         return true
@@ -154,7 +155,7 @@ class MainActivity : Activity() {
         if (looksLikeAddress) {
             val u = if (Regex("^[a-z]+://", RegexOption.IGNORE_CASE).containsMatchIn(t)) t else "https://$t"
             open(u)
-        } else web.loadUrl(google(t))
+        } else web.loadUrl(search(t))
     }
 
     /** Open an address the app chose (typed, or after a check). */
@@ -173,7 +174,7 @@ class MainActivity : Activity() {
             <body style="font-family:sans-serif;text-align:center;padding:60px 24px;color:#1d2433">
             <h2>Not opened</h2><p style="color:#5b6478">${esc(why)}</p>
             <p style="color:#9aa1b5;font-size:13px;word-break:break-all">${esc(url)}</p>
-            <p><a href="https://www.google.com/" style="color:#3b6cf0;font-weight:bold;text-decoration:none">Back to Google</a></p></body>"""
+            <p><a href="$home" style="color:#3b6cf0;font-weight:bold;text-decoration:none">Back to Chausima Search</a></p></body>"""
         web.loadDataWithBaseURL("file:///android_asset/blocked", html, "text/html", "utf-8", null)
         addr.setText(url)
     }

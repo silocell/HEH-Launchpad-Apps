@@ -11,7 +11,7 @@
         "linux":   { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad-x86_64.AppImage", "type": "appimage", "file": "HomeworkLaunchpad.AppImage" },
         "mac":     { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/builds/HomeworkLaunchpad.dmg", "type": "dmg", "file": "HomeworkLaunchpad.dmg" } } },
     { "id": "hwlbrowser", "name": "HWL Browser", "group": "Launchpad", "bg": "#17245c", "letter": "B",
-      "about": "A fast, simple web browser with Google search.",
+      "about": "A fast, simple web browser with Chausima Search.",
       "native": {
         "windows": { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/hwl-builds/HWLBrowser.exe", "type": "exe", "file": "HWLBrowser.exe" },
         "linux":   { "url": "https://github.com/silocell/HEH-Launchpad-Apps/raw/hwl-builds/HWLBrowser-x86_64.AppImage", "type": "appimage", "file": "HWLBrowser.AppImage" },
